@@ -53,6 +53,22 @@ final class DictionaryServiceTests: XCTestCase {
         XCTAssertEqual(entry?.phonetic, "/ˈkæptʃər/")
     }
 
+    func testLookupNormalizesComposedAndDecomposedUnicode() throws {
+        let data = """
+        [
+          {"word":"café","phonetic":"/kæˈfeɪ/","chineseMeaning":"咖啡馆","partOfSpeech":"n."},
+          {"word":"cafe\u{301}","phonetic":"/second/","chineseMeaning":"第二条","partOfSpeech":"n."}
+        ]
+        """.data(using: .utf8)!
+        let service = try DictionaryService(data: data)
+
+        let entry = service.lookup("cafe\u{301}")
+
+        XCTAssertEqual(entry?.word, "café")
+        XCTAssertEqual(entry?.phonetic, "/kæˈfeɪ/")
+        XCTAssertEqual(entry?.chineseMeaning, "咖啡馆")
+    }
+
     func testBundledLoadsContextFixture() throws {
         let service = try DictionaryService.bundled()
 
