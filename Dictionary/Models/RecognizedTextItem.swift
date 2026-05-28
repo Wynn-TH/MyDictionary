@@ -20,9 +20,9 @@ final class RecognizedTextItem {
     init(
         id: UUID = UUID(),
         text: String,
-        normalizedText: String? = nil,
+        normalizedText: String,
         boundingBox: CGRect,
-        lineIndex: Int = 0,
+        lineIndex: Int,
         contextBefore: String = "",
         contextAfter: String = "",
         confidence: Double = 0,
@@ -30,7 +30,7 @@ final class RecognizedTextItem {
     ) {
         self.id = id
         self.text = text
-        self.normalizedText = normalizedText ?? text.lowercased()
+        self.normalizedText = normalizedText
         self.minX = boundingBox.minX
         self.minY = boundingBox.minY
         self.width = boundingBox.width

@@ -22,7 +22,7 @@ final class CapturedImage {
     init(
         id: UUID = UUID(),
         createdAt: Date = Date(),
-        sourceType: ImageSourceType = .other,
+        sourceType: ImageSourceType,
         originalImagePath: String,
         thumbnailImagePath: String? = nil,
         ocrCompletedAt: Date? = nil,

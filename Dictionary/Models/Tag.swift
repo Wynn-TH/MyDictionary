@@ -11,7 +11,7 @@ final class Tag {
     init(
         id: UUID = UUID(),
         name: String,
-        colorHex: String = "#0A84FF",
+        colorHex: String = "#4F46E5",
         createdAt: Date = Date()
     ) {
         self.id = id
