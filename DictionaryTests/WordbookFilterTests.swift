@@ -20,4 +20,20 @@ final class WordbookFilterTests: XCTestCase {
             ["Context", "capture", "review"]
         )
     }
+
+    func testEmptyStateDistinguishesNoSavedWordsFromNoSearchResults() {
+        let context = WordEntry(word: "context", chineseMeaning: "上下文；语境")
+
+        XCTAssertEqual(
+            WordbookEmptyState.state(words: [], filteredWords: [], searchText: ""),
+            .noSavedWords
+        )
+        XCTAssertEqual(
+            WordbookEmptyState.state(words: [context], filteredWords: [], searchText: "missing"),
+            .noSearchResults
+        )
+        XCTAssertNil(
+            WordbookEmptyState.state(words: [context], filteredWords: [context], searchText: "")
+        )
+    }
 }
