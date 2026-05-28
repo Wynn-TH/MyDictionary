@@ -23,6 +23,9 @@
 		8A1E0F3B2DDE000100000001 /* ReviewScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */; };
 		8A1E0F3E2DDE000100000001 /* ImageFileStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F3D2DDE000100000001 /* ImageFileStoreTests.swift */; };
 		8A1E0F402DDE000100000001 /* ImageFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F3F2DDE000100000001 /* ImageFileStore.swift */; };
+		8A1E0F422DDE000100000001 /* DictionaryServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */; };
+		8A1E0F442DDE000100000001 /* DictionaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F432DDE000100000001 /* DictionaryService.swift */; };
+		8A1E0F462DDE000100000001 /* local_dictionary.json in Resources */ = {isa = PBXBuildFile; fileRef = 8A1E0F452DDE000100000001 /* local_dictionary.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,6 +56,9 @@
 		8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewScheduler.swift; sourceTree = "<group>"; };
 		8A1E0F3D2DDE000100000001 /* ImageFileStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageFileStoreTests.swift; sourceTree = "<group>"; };
 		8A1E0F3F2DDE000100000001 /* ImageFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageFileStore.swift; sourceTree = "<group>"; };
+		8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryServiceTests.swift; sourceTree = "<group>"; };
+		8A1E0F432DDE000100000001 /* DictionaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryService.swift; sourceTree = "<group>"; };
+		8A1E0F452DDE000100000001 /* local_dictionary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = local_dictionary.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +105,7 @@
 				8A1E0F0C2DDE000100000001 /* AppRootView.swift */,
 				8A1E0F2F2DDE000100000001 /* Models */,
 				8A1E0F3C2DDE000100000001 /* Services */,
+				8A1E0F472DDE000100000001 /* Resources */,
 				8A1E0F082DDE000100000001 /* Features */,
 			);
 			path = Dictionary;
@@ -109,8 +116,17 @@
 			children = (
 				8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */,
 				8A1E0F3F2DDE000100000001 /* ImageFileStore.swift */,
+				8A1E0F432DDE000100000001 /* DictionaryService.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		8A1E0F472DDE000100000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F452DDE000100000001 /* local_dictionary.json */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		8A1E0F2F2DDE000100000001 /* Models */ = {
@@ -173,6 +189,7 @@
 			children = (
 				8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */,
 				8A1E0F3D2DDE000100000001 /* ImageFileStoreTests.swift */,
+				8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */,
 			);
 			path = DictionaryTests;
 			sourceTree = "<group>";
@@ -259,6 +276,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A1E0F462DDE000100000001 /* local_dictionary.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -285,6 +303,7 @@
 				8A1E0F392DDE000100000001 /* Tag.swift in Sources */,
 				8A1E0F3B2DDE000100000001 /* ReviewScheduler.swift in Sources */,
 				8A1E0F402DDE000100000001 /* ImageFileStore.swift in Sources */,
+				8A1E0F442DDE000100000001 /* DictionaryService.swift in Sources */,
 				8A1E0F0F2DDE000100000001 /* CaptureView.swift in Sources */,
 				8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */,
 				8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */,
@@ -298,6 +317,7 @@
 			files = (
 				8A1E0F172DDE000100000001 /* ReviewSchedulerTests.swift in Sources */,
 				8A1E0F3E2DDE000100000001 /* ImageFileStoreTests.swift in Sources */,
+				8A1E0F422DDE000100000001 /* DictionaryServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
