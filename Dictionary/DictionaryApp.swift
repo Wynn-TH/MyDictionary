@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 @main
@@ -6,5 +7,12 @@ struct DictionaryApp: App {
         WindowGroup {
             AppRootView()
         }
+        .modelContainer(for: [
+            CapturedImage.self,
+            RecognizedTextItem.self,
+            WordEntry.self,
+            ReviewState.self,
+            Tag.self
+        ])
     }
 }
