@@ -13,13 +13,14 @@
 		8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F102DDE000100000001 /* WordbookView.swift */; };
 		8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F122DDE000100000001 /* ReviewHomeView.swift */; };
 		8A1E0F152DDE000100000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F142DDE000100000001 /* SettingsView.swift */; };
-		8A1E0F172DDE000100000001 /* DictionaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F162DDE000100000001 /* DictionaryTests.swift */; };
+		8A1E0F172DDE000100000001 /* ReviewSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */; };
 		8A1E0F1B2DDE000100000001 /* Dictionary.app in TestHost */ = {isa = PBXBuildFile; fileRef = 8A1E0F032DDE000100000001 /* Dictionary.app */; settings = {ATTRIBUTES = (TestHost, ); }; };
 		8A1E0F312DDE000100000001 /* CapturedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F302DDE000100000001 /* CapturedImage.swift */; };
 		8A1E0F332DDE000100000001 /* RecognizedTextItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F322DDE000100000001 /* RecognizedTextItem.swift */; };
 		8A1E0F352DDE000100000001 /* WordEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F342DDE000100000001 /* WordEntry.swift */; };
 		8A1E0F372DDE000100000001 /* ReviewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F362DDE000100000001 /* ReviewState.swift */; };
 		8A1E0F392DDE000100000001 /* Tag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F382DDE000100000001 /* Tag.swift */; };
+		8A1E0F3B2DDE000100000001 /* ReviewScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,12 +42,13 @@
 		8A1E0F102DDE000100000001 /* WordbookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordbookView.swift; sourceTree = "<group>"; };
 		8A1E0F122DDE000100000001 /* ReviewHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewHomeView.swift; sourceTree = "<group>"; };
 		8A1E0F142DDE000100000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		8A1E0F162DDE000100000001 /* DictionaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryTests.swift; sourceTree = "<group>"; };
+		8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSchedulerTests.swift; sourceTree = "<group>"; };
 		8A1E0F302DDE000100000001 /* CapturedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedImage.swift; sourceTree = "<group>"; };
 		8A1E0F322DDE000100000001 /* RecognizedTextItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizedTextItem.swift; sourceTree = "<group>"; };
 		8A1E0F342DDE000100000001 /* WordEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordEntry.swift; sourceTree = "<group>"; };
 		8A1E0F362DDE000100000001 /* ReviewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewState.swift; sourceTree = "<group>"; };
 		8A1E0F382DDE000100000001 /* Tag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tag.swift; sourceTree = "<group>"; };
+		8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewScheduler.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -92,9 +94,18 @@
 				8A1E0F0A2DDE000100000001 /* DictionaryApp.swift */,
 				8A1E0F0C2DDE000100000001 /* AppRootView.swift */,
 				8A1E0F2F2DDE000100000001 /* Models */,
+				8A1E0F3C2DDE000100000001 /* Services */,
 				8A1E0F082DDE000100000001 /* Features */,
 			);
 			path = Dictionary;
+			sourceTree = "<group>";
+		};
+		8A1E0F3C2DDE000100000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */,
+			);
+			path = Services;
 			sourceTree = "<group>";
 		};
 		8A1E0F2F2DDE000100000001 /* Models */ = {
@@ -155,7 +166,7 @@
 		8A1E0F152DDE000100000002 /* DictionaryTests */ = {
 			isa = PBXGroup;
 			children = (
-				8A1E0F162DDE000100000001 /* DictionaryTests.swift */,
+				8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */,
 			);
 			path = DictionaryTests;
 			sourceTree = "<group>";
@@ -266,6 +277,7 @@
 				8A1E0F352DDE000100000001 /* WordEntry.swift in Sources */,
 				8A1E0F372DDE000100000001 /* ReviewState.swift in Sources */,
 				8A1E0F392DDE000100000001 /* Tag.swift in Sources */,
+				8A1E0F3B2DDE000100000001 /* ReviewScheduler.swift in Sources */,
 				8A1E0F0F2DDE000100000001 /* CaptureView.swift in Sources */,
 				8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */,
 				8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */,
@@ -277,7 +289,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8A1E0F172DDE000100000001 /* DictionaryTests.swift in Sources */,
+				8A1E0F172DDE000100000001 /* ReviewSchedulerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
