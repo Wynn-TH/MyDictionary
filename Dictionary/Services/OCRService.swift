@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import UIKit
 import Vision
 
@@ -10,6 +11,25 @@ struct OCRResultItem: Identifiable, Equatable {
 }
 
 struct OCRCoordinateMapper {
+    func aspectFitFrame(imageSize: CGSize, containerSize: CGSize) -> CGRect {
+        guard imageSize.width > 0,
+              imageSize.height > 0,
+              containerSize.width > 0,
+              containerSize.height > 0 else {
+            return .zero
+        }
+
+        let scale = min(containerSize.width / imageSize.width, containerSize.height / imageSize.height)
+        let size = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
+
+        return CGRect(
+            x: (containerSize.width - size.width) / 2,
+            y: (containerSize.height - size.height) / 2,
+            width: size.width,
+            height: size.height
+        )
+    }
+
     func mapVisionBox(
         _ box: CGRect,
         imageSize: CGSize,
@@ -22,6 +42,18 @@ struct OCRCoordinateMapper {
             height: box.height * frame.height
         )
     }
+
+    func mapVisionBox(
+        _ box: CGRect,
+        imageSize: CGSize,
+        containerSize: CGSize
+    ) -> CGRect {
+        mapVisionBox(
+            box,
+            imageSize: imageSize,
+            displayedImageFrame: aspectFitFrame(imageSize: imageSize, containerSize: containerSize)
+        )
+    }
 }
 
 final class OCRService {
@@ -31,9 +63,13 @@ final class OCRService {
         }
 
         return try await withCheckedThrowingContinuation { continuation in
+            let resumeLock = NSLock()
             var didResume = false
 
             func resume(_ result: Result<[OCRResultItem], Error>) {
+                resumeLock.lock()
+                defer { resumeLock.unlock() }
+
                 guard !didResume else {
                     return
                 }
@@ -42,36 +78,38 @@ final class OCRService {
                 continuation.resume(with: result)
             }
 
-            let request = VNRecognizeTextRequest { request, error in
-                if let error {
-                    resume(.failure(error))
-                    return
-                }
-
-                let observations = request.results as? [VNRecognizedTextObservation] ?? []
-                let items = observations.compactMap { observation -> OCRResultItem? in
-                    guard let candidate = observation.topCandidates(1).first else {
-                        return nil
+            DispatchQueue.global(qos: .userInitiated).async {
+                let request = VNRecognizeTextRequest { request, error in
+                    if let error {
+                        resume(.failure(error))
+                        return
                     }
 
-                    return OCRResultItem(
-                        text: candidate.string,
-                        boundingBox: observation.boundingBox,
-                        confidence: candidate.confidence
-                    )
+                    let observations = request.results as? [VNRecognizedTextObservation] ?? []
+                    let items = observations.compactMap { observation -> OCRResultItem? in
+                        guard let candidate = observation.topCandidates(1).first else {
+                            return nil
+                        }
+
+                        return OCRResultItem(
+                            text: candidate.string,
+                            boundingBox: observation.boundingBox,
+                            confidence: candidate.confidence
+                        )
+                    }
+
+                    resume(.success(items))
                 }
+                request.recognitionLevel = .accurate
+                request.recognitionLanguages = ["en-US"]
+                request.usesLanguageCorrection = true
 
-                resume(.success(items))
-            }
-            request.recognitionLevel = .accurate
-            request.recognitionLanguages = ["en-US"]
-            request.usesLanguageCorrection = true
-
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-            do {
-                try handler.perform([request])
-            } catch {
-                resume(.failure(error))
+                let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+                do {
+                    try handler.perform([request])
+                } catch {
+                    resume(.failure(error))
+                }
             }
         }
     }
