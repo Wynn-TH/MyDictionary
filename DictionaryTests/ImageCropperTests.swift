@@ -62,6 +62,25 @@ final class ImageCropperTests: XCTestCase {
         XCTAssertNil(cropped)
     }
 
+    func testCropReturnsNilForZeroWidthOrHeightBoxBeforePadding() {
+        let cropper = ImageCropper()
+        let image = makeTestImage(pixelSize: CGSize(width: 100, height: 80))
+
+        let zeroWidthCrop = cropper.crop(
+            image: image,
+            visionBox: CGRect(x: 0.25, y: 0.25, width: 0, height: 0.5),
+            padding: 12
+        )
+        let zeroHeightCrop = cropper.crop(
+            image: image,
+            visionBox: CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0),
+            padding: 12
+        )
+
+        XCTAssertNil(zeroWidthCrop)
+        XCTAssertNil(zeroHeightCrop)
+    }
+
     func testEdgeCropWithPaddingClampsToBounds() throws {
         let cropper = ImageCropper()
         let image = makeTestImage(pixelSize: CGSize(width: 100, height: 80))

@@ -19,6 +19,10 @@ struct ImageCropper {
         let imageSize = CGSize(width: cgImage.width, height: cgImage.height)
         let imageBounds = CGRect(origin: .zero, size: imageSize)
         let baseRect = pixelCropRect(forVisionBox: visionBox, imageSize: imageSize)
+        guard !baseRect.isNull, !baseRect.isEmpty, baseRect.width > 0, baseRect.height > 0 else {
+            return nil
+        }
+
         let paddedRect = baseRect.insetBy(dx: -padding, dy: -padding)
         guard let cropRect = integralRect(paddedRect.intersection(imageBounds), clampedTo: imageBounds) else {
             return nil
