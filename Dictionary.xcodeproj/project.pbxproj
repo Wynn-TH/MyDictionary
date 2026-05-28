@@ -26,6 +26,8 @@
 		8A1E0F422DDE000100000001 /* DictionaryServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */; };
 		8A1E0F442DDE000100000001 /* DictionaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F432DDE000100000001 /* DictionaryService.swift */; };
 		8A1E0F462DDE000100000001 /* local_dictionary.json in Resources */ = {isa = PBXBuildFile; fileRef = 8A1E0F452DDE000100000001 /* local_dictionary.json */; };
+		8A1E0F492DDE000100000001 /* OCRMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F482DDE000100000001 /* OCRMappingTests.swift */; };
+		8A1E0F4B2DDE000100000001 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F4A2DDE000100000001 /* OCRService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +61,8 @@
 		8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryServiceTests.swift; sourceTree = "<group>"; };
 		8A1E0F432DDE000100000001 /* DictionaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryService.swift; sourceTree = "<group>"; };
 		8A1E0F452DDE000100000001 /* local_dictionary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = local_dictionary.json; sourceTree = "<group>"; };
+		8A1E0F482DDE000100000001 /* OCRMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRMappingTests.swift; sourceTree = "<group>"; };
+		8A1E0F4A2DDE000100000001 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,6 +121,7 @@
 				8A1E0F3A2DDE000100000001 /* ReviewScheduler.swift */,
 				8A1E0F3F2DDE000100000001 /* ImageFileStore.swift */,
 				8A1E0F432DDE000100000001 /* DictionaryService.swift */,
+				8A1E0F4A2DDE000100000001 /* OCRService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -190,6 +195,7 @@
 				8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */,
 				8A1E0F3D2DDE000100000001 /* ImageFileStoreTests.swift */,
 				8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */,
+				8A1E0F482DDE000100000001 /* OCRMappingTests.swift */,
 			);
 			path = DictionaryTests;
 			sourceTree = "<group>";
@@ -304,6 +310,7 @@
 				8A1E0F3B2DDE000100000001 /* ReviewScheduler.swift in Sources */,
 				8A1E0F402DDE000100000001 /* ImageFileStore.swift in Sources */,
 				8A1E0F442DDE000100000001 /* DictionaryService.swift in Sources */,
+				8A1E0F4B2DDE000100000001 /* OCRService.swift in Sources */,
 				8A1E0F0F2DDE000100000001 /* CaptureView.swift in Sources */,
 				8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */,
 				8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */,
@@ -318,6 +325,7 @@
 				8A1E0F172DDE000100000001 /* ReviewSchedulerTests.swift in Sources */,
 				8A1E0F3E2DDE000100000001 /* ImageFileStoreTests.swift in Sources */,
 				8A1E0F422DDE000100000001 /* DictionaryServiceTests.swift in Sources */,
+				8A1E0F492DDE000100000001 /* OCRMappingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
