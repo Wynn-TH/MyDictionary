@@ -20,7 +20,9 @@ struct ImageCropper {
         let imageBounds = CGRect(origin: .zero, size: imageSize)
         let baseRect = pixelCropRect(forVisionBox: visionBox, imageSize: imageSize)
         let paddedRect = baseRect.insetBy(dx: -padding, dy: -padding)
-        let cropRect = integralRect(paddedRect.intersection(imageBounds), clampedTo: imageBounds)
+        guard let cropRect = integralRect(paddedRect.intersection(imageBounds), clampedTo: imageBounds) else {
+            return nil
+        }
 
         guard let cropped = cgImage.cropping(to: cropRect) else {
             return nil
@@ -29,15 +31,19 @@ struct ImageCropper {
         return UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
     }
 
-    private func integralRect(_ rect: CGRect, clampedTo bounds: CGRect) -> CGRect {
-        guard !rect.isNull, !rect.isEmpty else {
-            return .zero
+    private func integralRect(_ rect: CGRect, clampedTo bounds: CGRect) -> CGRect? {
+        guard !rect.isNull, !rect.isEmpty, rect.width > 0, rect.height > 0 else {
+            return nil
         }
 
         let minX = max(bounds.minX, floor(rect.minX))
         let minY = max(bounds.minY, floor(rect.minY))
         let maxX = min(bounds.maxX, ceil(rect.maxX))
         let maxY = min(bounds.maxY, ceil(rect.maxY))
+
+        guard maxX > minX, maxY > minY else {
+            return nil
+        }
 
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
