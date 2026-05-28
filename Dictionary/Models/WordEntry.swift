@@ -37,7 +37,7 @@ final class WordEntry {
     ) {
         self.id = id
         self.word = word
-        self.normalizedWord = word.lowercased()
+        self.normalizedWord = WordNormalizer.normalize(word)
         self.phonetic = phonetic
         self.chineseMeaning = chineseMeaning
         self.partOfSpeech = partOfSpeech

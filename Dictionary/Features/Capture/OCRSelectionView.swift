@@ -127,6 +127,20 @@ struct OCRSelectionView: View {
 
         do {
             let capturedImagePath = try imageStore.saveJPEG(image, folder: "originals")
+            let savedItems = try selectedItems.map { item in
+                let cropImagePath: String?
+                if let crop = imageCropper.crop(image: image, visionBox: item.boundingBox) {
+                    cropImagePath = try imageStore.saveJPEG(crop, folder: "crops")
+                } else {
+                    cropImagePath = nil
+                }
+
+                return SelectedWordSavePayload(
+                    item: item,
+                    lookup: dictionaryService?.lookup(item.text),
+                    cropImagePath: cropImagePath
+                )
+            }
             let captured = CapturedImage(
                 sourceType: .photoLibrary,
                 originalImagePath: capturedImagePath,
@@ -135,11 +149,11 @@ struct OCRSelectionView: View {
             )
             modelContext.insert(captured)
 
-            for item in selectedItems {
-                let lookup = dictionaryService?.lookup(item.text)
+            for savedItem in savedItems {
+                let item = savedItem.item
                 let textItem = RecognizedTextItem(
                     text: item.text,
-                    normalizedText: item.text.lowercased(),
+                    normalizedText: WordNormalizer.normalize(item.text),
                     boundingBox: item.boundingBox,
                     lineIndex: 0,
                     confidence: Double(item.confidence),
@@ -148,18 +162,15 @@ struct OCRSelectionView: View {
                 let reviewState = ReviewState()
                 let word = WordEntry(
                     word: item.text,
-                    phonetic: lookup?.phonetic ?? "",
-                    chineseMeaning: lookup?.chineseMeaning ?? "",
-                    partOfSpeech: lookup?.partOfSpeech ?? "",
+                    phonetic: savedItem.lookup?.phonetic ?? "",
+                    chineseMeaning: savedItem.lookup?.chineseMeaning ?? "",
+                    partOfSpeech: savedItem.lookup?.partOfSpeech ?? "",
                     sourceContext: item.text,
+                    cropImagePath: savedItem.cropImagePath,
                     capturedImage: captured,
                     sourceTextItem: textItem,
                     reviewState: reviewState
                 )
-
-                if let crop = imageCropper.crop(image: image, visionBox: item.boundingBox) {
-                    word.cropImagePath = try imageStore.saveJPEG(crop, folder: "crops")
-                }
 
                 modelContext.insert(textItem)
                 modelContext.insert(reviewState)
@@ -170,7 +181,14 @@ struct OCRSelectionView: View {
             saveMessage = "已保存 \(selectedItems.count) 个词"
             selectedIDs.removeAll()
         } catch {
+            modelContext.rollback()
             errorMessage = "保存失败，请稍后重试。"
         }
     }
+}
+
+private struct SelectedWordSavePayload {
+    let item: OCRResultItem
+    let lookup: DictionaryLookupEntry?
+    let cropImagePath: String?
 }

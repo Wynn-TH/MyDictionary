@@ -15,7 +15,7 @@ struct DictionaryService {
         var indexedEntries: [String: DictionaryLookupEntry] = [:]
 
         for entry in entries {
-            let key = Self.normalized(entry.word)
+            let key = WordNormalizer.normalize(entry.word)
             if indexedEntries[key] == nil {
                 indexedEntries[key] = entry
             }
@@ -33,13 +33,6 @@ struct DictionaryService {
     }
 
     func lookup(_ word: String) -> DictionaryLookupEntry? {
-        entriesByWord[Self.normalized(word)]
-    }
-
-    private static func normalized(_ word: String) -> String {
-        word
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-            .precomposedStringWithCanonicalMapping
+        entriesByWord[WordNormalizer.normalize(word)]
     }
 }
