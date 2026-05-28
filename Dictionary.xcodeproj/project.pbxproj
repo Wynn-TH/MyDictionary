@@ -32,6 +32,8 @@
 		8A1E0F4F2DDE000100000001 /* OCRSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */; };
 		8A1E0F512DDE000100000001 /* ImageCropperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F502DDE000100000001 /* ImageCropperTests.swift */; };
 		8A1E0F532DDE000100000001 /* ImageCropper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F522DDE000100000001 /* ImageCropper.swift */; };
+		8A1E0F552DDE000100000001 /* WordbookFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F542DDE000100000001 /* WordbookFilterTests.swift */; };
+		8A1E0F572DDE000100000001 /* WordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F562DDE000100000001 /* WordDetailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,6 +73,8 @@
 		8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRSelectionView.swift; sourceTree = "<group>"; };
 		8A1E0F502DDE000100000001 /* ImageCropperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCropperTests.swift; sourceTree = "<group>"; };
 		8A1E0F522DDE000100000001 /* ImageCropper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCropper.swift; sourceTree = "<group>"; };
+		8A1E0F542DDE000100000001 /* WordbookFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordbookFilterTests.swift; sourceTree = "<group>"; };
+		8A1E0F562DDE000100000001 /* WordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +184,7 @@
 			isa = PBXGroup;
 			children = (
 				8A1E0F102DDE000100000001 /* WordbookView.swift */,
+				8A1E0F562DDE000100000001 /* WordDetailView.swift */,
 			);
 			path = Wordbook;
 			sourceTree = "<group>";
@@ -208,6 +213,7 @@
 				8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */,
 				8A1E0F482DDE000100000001 /* OCRMappingTests.swift */,
 				8A1E0F502DDE000100000001 /* ImageCropperTests.swift */,
+				8A1E0F542DDE000100000001 /* WordbookFilterTests.swift */,
 			);
 			path = DictionaryTests;
 			sourceTree = "<group>";
@@ -328,6 +334,7 @@
 				8A1E0F4D2DDE000100000001 /* CameraPicker.swift in Sources */,
 				8A1E0F4F2DDE000100000001 /* OCRSelectionView.swift in Sources */,
 				8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */,
+				8A1E0F572DDE000100000001 /* WordDetailView.swift in Sources */,
 				8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */,
 				8A1E0F152DDE000100000001 /* SettingsView.swift in Sources */,
 			);
@@ -342,6 +349,7 @@
 				8A1E0F422DDE000100000001 /* DictionaryServiceTests.swift in Sources */,
 				8A1E0F492DDE000100000001 /* OCRMappingTests.swift in Sources */,
 				8A1E0F512DDE000100000001 /* ImageCropperTests.swift in Sources */,
+				8A1E0F552DDE000100000001 /* WordbookFilterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

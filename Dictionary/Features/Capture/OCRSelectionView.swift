@@ -1,16 +1,23 @@
 import SwiftUI
+import SwiftData
 import UIKit
 
 struct OCRSelectionView: View {
     let image: UIImage
+
+    @Environment(\.modelContext) private var modelContext
 
     @State private var recognizedItems: [OCRResultItem] = []
     @State private var selectedIDs: Set<UUID> = []
     @State private var isRecognizing = false
     @State private var hasRecognized = false
     @State private var errorMessage: String?
+    @State private var saveMessage: String?
 
     private let coordinateMapper = OCRCoordinateMapper()
+    private let imageStore = ImageFileStore()
+    private let imageCropper = ImageCropper()
+    private let dictionaryService = try? DictionaryService.bundled()
 
     var body: some View {
         GeometryReader { proxy in
@@ -56,6 +63,13 @@ struct OCRSelectionView: View {
                             .multilineTextAlignment(.center)
                     }
 
+                    if let saveMessage {
+                        Text(saveMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.green)
+                            .multilineTextAlignment(.center)
+                    }
+
                     Button {
                         saveSelectedWords()
                     } label: {
@@ -90,6 +104,7 @@ struct OCRSelectionView: View {
         hasRecognized = true
         isRecognizing = true
         errorMessage = nil
+        saveMessage = nil
 
         do {
             let service = OCRService()
@@ -102,6 +117,60 @@ struct OCRSelectionView: View {
     }
 
     private func saveSelectedWords() {
-        // Task 9: persist selected OCR words with the captured image.
+        let selectedItems = recognizedItems.filter { selectedIDs.contains($0.id) }
+        guard !selectedItems.isEmpty else {
+            return
+        }
+
+        errorMessage = nil
+        saveMessage = nil
+
+        do {
+            let capturedImagePath = try imageStore.saveJPEG(image, folder: "originals")
+            let captured = CapturedImage(
+                sourceType: .photoLibrary,
+                originalImagePath: capturedImagePath,
+                ocrCompletedAt: Date(),
+                ocrRawText: recognizedItems.map(\.text).joined(separator: "\n")
+            )
+            modelContext.insert(captured)
+
+            for item in selectedItems {
+                let lookup = dictionaryService?.lookup(item.text)
+                let textItem = RecognizedTextItem(
+                    text: item.text,
+                    normalizedText: item.text.lowercased(),
+                    boundingBox: item.boundingBox,
+                    lineIndex: 0,
+                    confidence: Double(item.confidence),
+                    capturedImage: captured
+                )
+                let reviewState = ReviewState()
+                let word = WordEntry(
+                    word: item.text,
+                    phonetic: lookup?.phonetic ?? "",
+                    chineseMeaning: lookup?.chineseMeaning ?? "",
+                    partOfSpeech: lookup?.partOfSpeech ?? "",
+                    sourceContext: item.text,
+                    capturedImage: captured,
+                    sourceTextItem: textItem,
+                    reviewState: reviewState
+                )
+
+                if let crop = imageCropper.crop(image: image, visionBox: item.boundingBox) {
+                    word.cropImagePath = try imageStore.saveJPEG(crop, folder: "crops")
+                }
+
+                modelContext.insert(textItem)
+                modelContext.insert(reviewState)
+                modelContext.insert(word)
+            }
+
+            try modelContext.save()
+            saveMessage = "已保存 \(selectedItems.count) 个词"
+            selectedIDs.removeAll()
+        } catch {
+            errorMessage = "保存失败，请稍后重试。"
+        }
     }
 }
