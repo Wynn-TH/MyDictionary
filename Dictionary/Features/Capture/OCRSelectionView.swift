@@ -10,7 +10,6 @@ struct OCRSelectionView: View {
     @State private var hasRecognized = false
     @State private var errorMessage: String?
 
-    private let ocrService = OCRService()
     private let coordinateMapper = OCRCoordinateMapper()
 
     var body: some View {
@@ -93,7 +92,8 @@ struct OCRSelectionView: View {
         errorMessage = nil
 
         do {
-            recognizedItems = try await ocrService.recognizeText(in: image)
+            let service = OCRService()
+            recognizedItems = try await service.recognizeText(in: image)
         } catch {
             errorMessage = "文字识别失败，请换一张更清晰的图片。"
         }
