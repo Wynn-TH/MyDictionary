@@ -36,6 +36,8 @@
 		8A1E0F572DDE000100000001 /* WordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F562DDE000100000001 /* WordDetailView.swift */; };
 		8A1E0F592DDE000100000001 /* WordNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F582DDE000100000001 /* WordNormalizerTests.swift */; };
 		8A1E0F5B2DDE000100000001 /* WordNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5A2DDE000100000001 /* WordNormalizer.swift */; };
+		8A1E0F5D2DDE000100000001 /* FlashcardReviewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */; };
+		8A1E0F5F2DDE000100000001 /* FlashcardReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +81,8 @@
 		8A1E0F562DDE000100000001 /* WordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDetailView.swift; sourceTree = "<group>"; };
 		8A1E0F582DDE000100000001 /* WordNormalizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordNormalizerTests.swift; sourceTree = "<group>"; };
 		8A1E0F5A2DDE000100000001 /* WordNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordNormalizer.swift; sourceTree = "<group>"; };
+		8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardReviewViewTests.swift; sourceTree = "<group>"; };
+		8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardReviewView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -198,6 +202,7 @@
 			isa = PBXGroup;
 			children = (
 				8A1E0F122DDE000100000001 /* ReviewHomeView.swift */,
+				8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */,
 			);
 			path = Review;
 			sourceTree = "<group>";
@@ -220,6 +225,7 @@
 				8A1E0F502DDE000100000001 /* ImageCropperTests.swift */,
 				8A1E0F542DDE000100000001 /* WordbookFilterTests.swift */,
 				8A1E0F582DDE000100000001 /* WordNormalizerTests.swift */,
+				8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */,
 			);
 			path = DictionaryTests;
 			sourceTree = "<group>";
@@ -343,6 +349,7 @@
 				8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */,
 				8A1E0F572DDE000100000001 /* WordDetailView.swift in Sources */,
 				8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */,
+				8A1E0F5F2DDE000100000001 /* FlashcardReviewView.swift in Sources */,
 				8A1E0F152DDE000100000001 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -358,6 +365,7 @@
 				8A1E0F512DDE000100000001 /* ImageCropperTests.swift in Sources */,
 				8A1E0F552DDE000100000001 /* WordbookFilterTests.swift in Sources */,
 				8A1E0F592DDE000100000001 /* WordNormalizerTests.swift in Sources */,
+				8A1E0F5D2DDE000100000001 /* FlashcardReviewViewTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
