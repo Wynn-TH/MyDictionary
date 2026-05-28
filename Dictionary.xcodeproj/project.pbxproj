@@ -28,6 +28,8 @@
 		8A1E0F462DDE000100000001 /* local_dictionary.json in Resources */ = {isa = PBXBuildFile; fileRef = 8A1E0F452DDE000100000001 /* local_dictionary.json */; };
 		8A1E0F492DDE000100000001 /* OCRMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F482DDE000100000001 /* OCRMappingTests.swift */; };
 		8A1E0F4B2DDE000100000001 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F4A2DDE000100000001 /* OCRService.swift */; };
+		8A1E0F4D2DDE000100000001 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F4C2DDE000100000001 /* CameraPicker.swift */; };
+		8A1E0F4F2DDE000100000001 /* OCRSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,6 +65,8 @@
 		8A1E0F452DDE000100000001 /* local_dictionary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = local_dictionary.json; sourceTree = "<group>"; };
 		8A1E0F482DDE000100000001 /* OCRMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRMappingTests.swift; sourceTree = "<group>"; };
 		8A1E0F4A2DDE000100000001 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
+		8A1E0F4C2DDE000100000001 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRSelectionView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -161,6 +165,8 @@
 			isa = PBXGroup;
 			children = (
 				8A1E0F0E2DDE000100000001 /* CaptureView.swift */,
+				8A1E0F4C2DDE000100000001 /* CameraPicker.swift */,
+				8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */,
 			);
 			path = Capture;
 			sourceTree = "<group>";
@@ -312,6 +318,8 @@
 				8A1E0F442DDE000100000001 /* DictionaryService.swift in Sources */,
 				8A1E0F4B2DDE000100000001 /* OCRService.swift in Sources */,
 				8A1E0F0F2DDE000100000001 /* CaptureView.swift in Sources */,
+				8A1E0F4D2DDE000100000001 /* CameraPicker.swift in Sources */,
+				8A1E0F4F2DDE000100000001 /* OCRSelectionView.swift in Sources */,
 				8A1E0F112DDE000100000001 /* WordbookView.swift in Sources */,
 				8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */,
 				8A1E0F152DDE000100000001 /* SettingsView.swift in Sources */,
@@ -470,6 +478,8 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "拍照识别英文单词。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "从相册选择图片识别英文单词。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -499,6 +509,8 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "拍照识别英文单词。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "从相册选择图片识别英文单词。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
