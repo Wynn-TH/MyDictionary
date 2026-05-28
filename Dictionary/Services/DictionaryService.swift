@@ -12,9 +12,16 @@ struct DictionaryService {
 
     init(data: Data) throws {
         let entries = try JSONDecoder().decode([DictionaryLookupEntry].self, from: data)
-        entriesByWord = Dictionary(
-            uniqueKeysWithValues: entries.map { ($0.word.lowercased(), $0) }
-        )
+        var indexedEntries: [String: DictionaryLookupEntry] = [:]
+
+        for entry in entries {
+            let key = Self.normalized(entry.word)
+            if indexedEntries[key] == nil {
+                indexedEntries[key] = entry
+            }
+        }
+
+        entriesByWord = indexedEntries
     }
 
     static func bundled() throws -> DictionaryService {
@@ -26,6 +33,13 @@ struct DictionaryService {
     }
 
     func lookup(_ word: String) -> DictionaryLookupEntry? {
-        entriesByWord[word.lowercased()]
+        entriesByWord[Self.normalized(word)]
+    }
+
+    private static func normalized(_ word: String) -> String {
+        word
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .precomposedStringWithCanonicalMapping
     }
 }
