@@ -11,6 +11,7 @@ struct OCRSelectionView: View {
     @State private var selectableWords: [OCRSelectableWord] = []
     @State private var selectedIDs: Set<UUID> = []
     @State private var isRecognizing = false
+    @State private var isSaving = false
     @State private var hasRecognized = false
     @State private var errorMessage: String?
     @State private var saveMessage: String?
@@ -18,7 +19,7 @@ struct OCRSelectionView: View {
     private let coordinateMapper = OCRCoordinateMapper()
     private let imageStore = ImageFileStore()
     private let imageCropper = ImageCropper()
-    private let dictionaryService = try? DictionaryService.bundled()
+    private let lookupResolver = DictionaryLookupResolver(localDictionary: try? DictionaryService.bundled())
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,6 +30,10 @@ struct OCRSelectionView: View {
             VStack(spacing: 10) {
                 if isRecognizing {
                     ProgressView("正在识别文字...")
+                }
+
+                if isSaving {
+                    ProgressView("正在补全词典信息...")
                 }
 
                 if let errorMessage {
@@ -48,13 +53,15 @@ struct OCRSelectionView: View {
                 wordSelectionList
 
                 Button {
-                    saveSelectedWords()
+                    Task {
+                        await saveSelectedWords()
+                    }
                 } label: {
                     Text("保存选中的 \(selectedIDs.count) 个词")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(selectedIDs.isEmpty)
+                .disabled(selectedIDs.isEmpty || isSaving)
             }
             .padding()
         }
@@ -170,10 +177,15 @@ struct OCRSelectionView: View {
         isRecognizing = false
     }
 
-    private func saveSelectedWords() {
+    private func saveSelectedWords() async {
         let selectedWords = selectableWords.filter { selectedIDs.contains($0.id) }
         guard !selectedWords.isEmpty else {
             return
+        }
+
+        isSaving = true
+        defer {
+            isSaving = false
         }
 
         errorMessage = nil
@@ -181,7 +193,9 @@ struct OCRSelectionView: View {
 
         do {
             let capturedImagePath = try imageStore.saveJPEG(image, folder: "originals")
-            let savedItems = try selectedWords.map { word in
+            var savedItems: [SelectedWordSavePayload] = []
+
+            for word in selectedWords {
                 let item = word.sourceItem
                 let cropImagePath: String?
                 if let crop = imageCropper.crop(image: image, visionBox: item.boundingBox) {
@@ -190,12 +204,15 @@ struct OCRSelectionView: View {
                     cropImagePath = nil
                 }
 
-                return SelectedWordSavePayload(
+                let lookup = await lookupResolver.lookup(word.text)
+
+                savedItems.append(SelectedWordSavePayload(
                     word: word,
-                    lookup: dictionaryService?.lookup(word.text),
+                    lookup: lookup,
                     cropImagePath: cropImagePath
-                )
+                ))
             }
+
             let captured = CapturedImage(
                 sourceType: .photoLibrary,
                 originalImagePath: capturedImagePath,

@@ -10,7 +10,7 @@ struct CaptureView: View {
     @State private var isShowingManualEntry = false
     @State private var importErrorMessage: String?
 
-    private let dictionaryService = try? DictionaryService.bundled()
+    private let lookupResolver = DictionaryLookupResolver(localDictionary: try? DictionaryService.bundled())
 
     var body: some View {
         NavigationStack {
@@ -77,7 +77,7 @@ struct CaptureView: View {
                 }
             }
             .sheet(isPresented: $isShowingManualEntry) {
-                ManualWordEntryView(dictionaryService: dictionaryService)
+                ManualWordEntryView(lookupResolver: lookupResolver)
             }
             .task(id: selectedItem) {
                 guard let selectedItem else {
@@ -111,9 +111,10 @@ private struct ManualWordEntryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
-    let dictionaryService: DictionaryService?
+    let lookupResolver: DictionaryLookupResolver
 
     @State private var inputText = ""
+    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var saveMessage: String?
 
@@ -129,6 +130,7 @@ private struct ManualWordEntryView: View {
                         .frame(minHeight: 140)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .disabled(isSaving)
 
                     if !parsedWords.isEmpty {
                         Text("将保存：\(parsedWords.joined(separator: ", "))")
@@ -150,6 +152,12 @@ private struct ManualWordEntryView: View {
                             .foregroundStyle(.green)
                     }
                 }
+
+                if isSaving {
+                    Section {
+                        ProgressView("正在补全词典信息...")
+                    }
+                }
             }
             .navigationTitle("手动输入")
             .toolbar {
@@ -161,18 +169,25 @@ private struct ManualWordEntryView: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
-                        saveWords()
+                        Task {
+                            await saveWords()
+                        }
                     }
-                    .disabled(parsedWords.isEmpty)
+                    .disabled(parsedWords.isEmpty || isSaving)
                 }
             }
         }
     }
 
-    private func saveWords() {
+    private func saveWords() async {
         let words = parsedWords
         guard !words.isEmpty else {
             return
+        }
+
+        isSaving = true
+        defer {
+            isSaving = false
         }
 
         errorMessage = nil
@@ -180,7 +195,7 @@ private struct ManualWordEntryView: View {
 
         do {
             for wordText in words {
-                let lookup = dictionaryService?.lookup(wordText)
+                let lookup = await lookupResolver.lookup(wordText)
                 let reviewState = ReviewState()
                 let word = WordEntry(
                     word: wordText,

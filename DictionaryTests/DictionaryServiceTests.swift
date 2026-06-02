@@ -69,14 +69,41 @@ final class DictionaryServiceTests: XCTestCase {
         XCTAssertEqual(entry?.chineseMeaning, "咖啡馆")
     }
 
-    func testBundledLoadsContextFixture() throws {
+    func testBundledLoadsCommonDictionaryEntry() throws {
         let service = try DictionaryService.bundled()
 
-        let entry = service.lookup("context")
+        let entry = service.lookup("apple")
 
-        XCTAssertEqual(entry?.word, "context")
-        XCTAssertEqual(entry?.phonetic, "/ˈkɑːntekst/")
-        XCTAssertEqual(entry?.chineseMeaning, "上下文；背景；语境")
+        XCTAssertEqual(entry?.word, "apple")
+        XCTAssertEqual(entry?.phonetic, "/'æpl/")
+        XCTAssertEqual(entry?.chineseMeaning, "n. 苹果, 家伙\n[医] 苹果")
         XCTAssertEqual(entry?.partOfSpeech, "n.")
+    }
+
+    func testOnlineDictionaryResponseParsesLookupEntry() throws {
+        let data = """
+        [
+          {
+            "word": "serendipity",
+            "phonetic": "/ˌserənˈdɪpɪti/",
+            "phonetics": [],
+            "meanings": [
+              {
+                "partOfSpeech": "noun",
+                "definitions": [
+                  {"definition": "the occurrence of events by chance in a happy or beneficial way."}
+                ]
+              }
+            ]
+          }
+        ]
+        """.data(using: .utf8)!
+
+        let entry = try OnlineDictionaryService.parseLookupEntry(from: data, fallbackWord: "serendipity")
+
+        XCTAssertEqual(entry.word, "serendipity")
+        XCTAssertEqual(entry.phonetic, "/ˌserənˈdɪpɪti/")
+        XCTAssertEqual(entry.partOfSpeech, "noun")
+        XCTAssertEqual(entry.chineseMeaning, "英文释义：the occurrence of events by chance in a happy or beneficial way.")
     }
 }
