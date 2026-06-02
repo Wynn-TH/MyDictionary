@@ -10,6 +10,32 @@ struct OCRResultItem: Identifiable, Equatable {
     let confidence: Float
 }
 
+struct OCRSelectableWord: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    let sourceItem: OCRResultItem
+}
+
+enum OCRTextTokenizer {
+    static func selectableWords(from items: [OCRResultItem]) -> [OCRSelectableWord] {
+        var words: [OCRSelectableWord] = []
+        var seen: Set<String> = []
+
+        for item in items {
+            for word in WordInputParser.extractWords(from: item.text) {
+                guard word.count >= 2,
+                      seen.insert(word).inserted else {
+                    continue
+                }
+
+                words.append(OCRSelectableWord(text: word, sourceItem: item))
+            }
+        }
+
+        return words
+    }
+}
+
 struct OCRCoordinateMapper {
     func aspectFitFrame(imageSize: CGSize, containerSize: CGSize) -> CGRect {
         guard imageSize.width > 0,

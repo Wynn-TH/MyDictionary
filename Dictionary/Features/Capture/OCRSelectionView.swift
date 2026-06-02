@@ -8,6 +8,7 @@ struct OCRSelectionView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var recognizedItems: [OCRResultItem] = []
+    @State private var selectableWords: [OCRSelectableWord] = []
     @State private var selectedIDs: Set<UUID> = []
     @State private var isRecognizing = false
     @State private var hasRecognized = false
@@ -20,6 +21,49 @@ struct OCRSelectionView: View {
     private let dictionaryService = try? DictionaryService.bundled()
 
     var body: some View {
+        VStack(spacing: 0) {
+            imagePreview
+                .frame(maxHeight: 330)
+                .background(Color(.secondarySystemBackground))
+
+            VStack(spacing: 10) {
+                if isRecognizing {
+                    ProgressView("正在识别文字...")
+                }
+
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }
+
+                if let saveMessage {
+                    Text(saveMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.green)
+                        .multilineTextAlignment(.center)
+                }
+
+                wordSelectionList
+
+                Button {
+                    saveSelectedWords()
+                } label: {
+                    Text("保存选中的 \(selectedIDs.count) 个词")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(selectedIDs.isEmpty)
+            }
+            .padding()
+        }
+        .task {
+            await recognize()
+        }
+    }
+
+    private var imagePreview: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
                 Image(uiImage: image)
@@ -33,58 +77,67 @@ struct OCRSelectionView: View {
                         imageSize: image.size,
                         containerSize: proxy.size
                     )
-
-                    Button {
-                        toggleSelection(for: item.id)
-                    } label: {
-                        Text(item.text)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .foregroundStyle(.black)
-                            .background(selectedIDs.contains(item.id) ? Color.green.opacity(0.85) : Color.yellow.opacity(0.85))
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                    let isSelected = selectableWords.contains { word in
+                        selectedIDs.contains(word.id) && word.sourceItem.id == item.id
                     }
-                    .buttonStyle(.plain)
-                    .position(x: mappedBox.midX, y: mappedBox.midY)
+
+                    RoundedRectangle(cornerRadius: 4)
+                        .strokeBorder(isSelected ? Color.green : Color.yellow, lineWidth: isSelected ? 2 : 1)
+                        .background(
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill((isSelected ? Color.green : Color.yellow).opacity(isSelected ? 0.18 : 0.08))
+                        )
+                        .frame(width: max(mappedBox.width, 12), height: max(mappedBox.height, 12))
+                        .position(x: mappedBox.midX, y: mappedBox.midY)
                 }
-            }
-            .overlay(alignment: .bottom) {
-                VStack(spacing: 10) {
-                    if isRecognizing {
-                        ProgressView("正在识别文字...")
-                    }
-
-                    if let errorMessage {
-                        Text(errorMessage)
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                            .multilineTextAlignment(.center)
-                    }
-
-                    if let saveMessage {
-                        Text(saveMessage)
-                            .font(.footnote)
-                            .foregroundStyle(.green)
-                            .multilineTextAlignment(.center)
-                    }
-
-                    Button {
-                        saveSelectedWords()
-                    } label: {
-                        Text("保存选中的 \(selectedIDs.count) 个词")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(selectedIDs.isEmpty)
-                }
-                .padding()
-                .background(.regularMaterial)
             }
         }
-        .task {
-            await recognize()
+    }
+
+    private var wordSelectionList: some View {
+        ScrollView {
+            LazyVStack(spacing: 8) {
+                if !isRecognizing && selectableWords.isEmpty {
+                    ContentUnavailableView(
+                        "没有可选单词",
+                        systemImage: "text.magnifyingglass",
+                        description: Text("可以换一张更清晰的图片，或者返回后使用手动输入。")
+                    )
+                    .padding(.top, 24)
+                }
+
+                ForEach(selectableWords) { word in
+                    Button {
+                        toggleSelection(for: word.id)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: selectedIDs.contains(word.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selectedIDs.contains(word.id) ? .green : .secondary)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(word.text)
+                                    .font(.headline)
+                                    .foregroundStyle(.primary)
+
+                                Text(word.sourceItem.text)
+                                    .font(.caption)
+                                    .lineLimit(1)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Text("\(Int(word.sourceItem.confidence * 100))%")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(12)
+                        .background(selectedIDs.contains(word.id) ? Color.green.opacity(0.12) : Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 
@@ -109,6 +162,7 @@ struct OCRSelectionView: View {
         do {
             let service = OCRService()
             recognizedItems = try await service.recognizeText(in: image)
+            selectableWords = OCRTextTokenizer.selectableWords(from: recognizedItems)
         } catch {
             errorMessage = "文字识别失败，请换一张更清晰的图片。"
         }
@@ -117,8 +171,8 @@ struct OCRSelectionView: View {
     }
 
     private func saveSelectedWords() {
-        let selectedItems = recognizedItems.filter { selectedIDs.contains($0.id) }
-        guard !selectedItems.isEmpty else {
+        let selectedWords = selectableWords.filter { selectedIDs.contains($0.id) }
+        guard !selectedWords.isEmpty else {
             return
         }
 
@@ -127,7 +181,8 @@ struct OCRSelectionView: View {
 
         do {
             let capturedImagePath = try imageStore.saveJPEG(image, folder: "originals")
-            let savedItems = try selectedItems.map { item in
+            let savedItems = try selectedWords.map { word in
+                let item = word.sourceItem
                 let cropImagePath: String?
                 if let crop = imageCropper.crop(image: image, visionBox: item.boundingBox) {
                     cropImagePath = try imageStore.saveJPEG(crop, folder: "crops")
@@ -136,8 +191,8 @@ struct OCRSelectionView: View {
                 }
 
                 return SelectedWordSavePayload(
-                    item: item,
-                    lookup: dictionaryService?.lookup(item.text),
+                    word: word,
+                    lookup: dictionaryService?.lookup(word.text),
                     cropImagePath: cropImagePath
                 )
             }
@@ -150,10 +205,11 @@ struct OCRSelectionView: View {
             modelContext.insert(captured)
 
             for savedItem in savedItems {
-                let item = savedItem.item
+                let wordCandidate = savedItem.word
+                let item = wordCandidate.sourceItem
                 let textItem = RecognizedTextItem(
-                    text: item.text,
-                    normalizedText: WordNormalizer.normalize(item.text),
+                    text: wordCandidate.text,
+                    normalizedText: WordNormalizer.normalize(wordCandidate.text),
                     boundingBox: item.boundingBox,
                     lineIndex: 0,
                     confidence: Double(item.confidence),
@@ -161,7 +217,7 @@ struct OCRSelectionView: View {
                 )
                 let reviewState = ReviewState()
                 let word = WordEntry(
-                    word: item.text,
+                    word: wordCandidate.text,
                     phonetic: savedItem.lookup?.phonetic ?? "",
                     chineseMeaning: savedItem.lookup?.chineseMeaning ?? "",
                     partOfSpeech: savedItem.lookup?.partOfSpeech ?? "",
@@ -178,7 +234,7 @@ struct OCRSelectionView: View {
             }
 
             try modelContext.save()
-            saveMessage = "已保存 \(selectedItems.count) 个词"
+            saveMessage = "已保存 \(selectedWords.count) 个词"
             selectedIDs.removeAll()
         } catch {
             modelContext.rollback()
@@ -188,7 +244,7 @@ struct OCRSelectionView: View {
 }
 
 private struct SelectedWordSavePayload {
-    let item: OCRResultItem
+    let word: OCRSelectableWord
     let lookup: DictionaryLookupEntry?
     let cropImagePath: String?
 }

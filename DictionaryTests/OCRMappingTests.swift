@@ -31,4 +31,22 @@ final class OCRMappingTests: XCTestCase {
         XCTAssertEqual(rect.width, 100, accuracy: 0.01)
         XCTAssertEqual(rect.height, 25, accuracy: 0.01)
     }
+
+    func testTextTokenizerCreatesDedupedSelectableWordsFromOCRLines() {
+        let first = OCRResultItem(
+            text: "The apple apple, 123",
+            boundingBox: CGRect(x: 0, y: 0, width: 1, height: 0.2),
+            confidence: 0.9
+        )
+        let second = OCRResultItem(
+            text: "banana-tree the",
+            boundingBox: CGRect(x: 0, y: 0.3, width: 1, height: 0.2),
+            confidence: 0.8
+        )
+
+        let words = OCRTextTokenizer.selectableWords(from: [first, second])
+
+        XCTAssertEqual(words.map(\.text), ["the", "apple", "banana-tree"])
+        XCTAssertEqual(words.map(\.sourceItem.id), [first.id, first.id, second.id])
+    }
 }

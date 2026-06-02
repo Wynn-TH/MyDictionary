@@ -1,12 +1,16 @@
 import PhotosUI
 import SwiftUI
+import SwiftData
 import UIKit
 
 struct CaptureView: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage: UIImage?
     @State private var isShowingCamera = false
+    @State private var isShowingManualEntry = false
     @State private var importErrorMessage: String?
+
+    private let dictionaryService = try? DictionaryService.bundled()
 
     var body: some View {
         NavigationStack {
@@ -37,6 +41,14 @@ struct CaptureView: View {
                             .buttonStyle(.bordered)
                             .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
 
+                            Button {
+                                isShowingManualEntry = true
+                            } label: {
+                                Label("手动输入", systemImage: "keyboard")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+
                             if let importErrorMessage {
                                 Text(importErrorMessage)
                                     .font(.footnote)
@@ -64,6 +76,9 @@ struct CaptureView: View {
                     importErrorMessage = nil
                 }
             }
+            .sheet(isPresented: $isShowingManualEntry) {
+                ManualWordEntryView(dictionaryService: dictionaryService)
+            }
             .task(id: selectedItem) {
                 guard let selectedItem else {
                     return
@@ -88,6 +103,104 @@ struct CaptureView: View {
                     return
                 }
             }
+        }
+    }
+}
+
+private struct ManualWordEntryView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
+    let dictionaryService: DictionaryService?
+
+    @State private var inputText = ""
+    @State private var errorMessage: String?
+    @State private var saveMessage: String?
+
+    private var parsedWords: [String] {
+        WordInputParser.extractWords(from: inputText)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("单词") {
+                    TextEditor(text: $inputText)
+                        .frame(minHeight: 140)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+
+                    if !parsedWords.isEmpty {
+                        Text("将保存：\(parsedWords.joined(separator: ", "))")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let errorMessage {
+                    Section {
+                        Text(errorMessage)
+                            .foregroundStyle(.red)
+                    }
+                }
+
+                if let saveMessage {
+                    Section {
+                        Text(saveMessage)
+                            .foregroundStyle(.green)
+                    }
+                }
+            }
+            .navigationTitle("手动输入")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") {
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        saveWords()
+                    }
+                    .disabled(parsedWords.isEmpty)
+                }
+            }
+        }
+    }
+
+    private func saveWords() {
+        let words = parsedWords
+        guard !words.isEmpty else {
+            return
+        }
+
+        errorMessage = nil
+        saveMessage = nil
+
+        do {
+            for wordText in words {
+                let lookup = dictionaryService?.lookup(wordText)
+                let reviewState = ReviewState()
+                let word = WordEntry(
+                    word: wordText,
+                    phonetic: lookup?.phonetic ?? "",
+                    chineseMeaning: lookup?.chineseMeaning ?? "",
+                    partOfSpeech: lookup?.partOfSpeech ?? "",
+                    sourceContext: "手动输入",
+                    reviewState: reviewState
+                )
+
+                modelContext.insert(reviewState)
+                modelContext.insert(word)
+            }
+
+            try modelContext.save()
+            saveMessage = "已保存 \(words.count) 个词"
+            inputText = ""
+        } catch {
+            modelContext.rollback()
+            errorMessage = "保存失败，请稍后重试。"
         }
     }
 }

@@ -11,4 +11,10 @@ final class WordNormalizerTests: XCTestCase {
 
         XCTAssertEqual(entry.normalizedWord, "café")
     }
+
+    func testManualInputParserExtractsUniqueWordsInOrder() {
+        let words = WordInputParser.extractWords(from: " Apple, banana\napple  can't co-operate 123 ")
+
+        XCTAssertEqual(words, ["apple", "banana", "can't", "co-operate"])
+    }
 }
