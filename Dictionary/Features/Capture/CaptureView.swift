@@ -4,6 +4,8 @@ import SwiftData
 import UIKit
 
 struct CaptureView: View {
+    var onManualEntrySaved: () -> Void = {}
+
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage: UIImage?
     @State private var isShowingCamera = false
@@ -77,7 +79,10 @@ struct CaptureView: View {
                 }
             }
             .sheet(isPresented: $isShowingManualEntry) {
-                ManualWordEntryView(lookupResolver: lookupResolver)
+                ManualWordEntryView(
+                    lookupResolver: lookupResolver,
+                    onSaved: onManualEntrySaved
+                )
             }
             .task(id: selectedItem) {
                 guard let selectedItem else {
@@ -112,6 +117,7 @@ private struct ManualWordEntryView: View {
     @Environment(\.modelContext) private var modelContext
 
     let lookupResolver: DictionaryLookupResolver
+    let onSaved: () -> Void
 
     @State private var inputText = ""
     @State private var isSaving = false
@@ -211,8 +217,9 @@ private struct ManualWordEntryView: View {
             }
 
             try modelContext.save()
-            saveMessage = "已保存 \(words.count) 个词"
             inputText = ""
+            dismiss()
+            onSaved()
         } catch {
             modelContext.rollback()
             errorMessage = "保存失败，请稍后重试。"

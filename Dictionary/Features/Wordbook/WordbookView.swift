@@ -2,8 +2,11 @@ import SwiftUI
 import SwiftData
 
 struct WordbookView: View {
+    @Environment(\.modelContext) private var modelContext
+
     @Query(sort: \WordEntry.createdAt, order: .reverse) private var words: [WordEntry]
     @State private var searchText = ""
+    @State private var deletionErrorMessage: String?
 
     private var filteredWords: [WordEntry] {
         WordbookFilter.filtered(words: words, searchText: searchText)
@@ -37,11 +40,25 @@ struct WordbookView: View {
                             }
                             .padding(.vertical, 4)
                         }
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                delete(word)
+                            } label: {
+                                Label("删除", systemImage: "trash")
+                            }
+                        }
                     }
                 }
             }
             .navigationTitle("单词本")
             .searchable(text: $searchText, prompt: "搜索单词或释义")
+            .alert("删除失败", isPresented: deletionErrorBinding) {
+                Button("好") {
+                    deletionErrorMessage = nil
+                }
+            } message: {
+                Text(deletionErrorMessage ?? "")
+            }
         }
     }
 
@@ -51,6 +68,24 @@ struct WordbookView: View {
             filteredWords: filteredWords,
             searchText: searchText
         )
+    }
+
+    private var deletionErrorBinding: Binding<Bool> {
+        Binding {
+            deletionErrorMessage != nil
+        } set: { isPresented in
+            if !isPresented {
+                deletionErrorMessage = nil
+            }
+        }
+    }
+
+    private func delete(_ word: WordEntry) {
+        do {
+            try WordbookFilter.delete(word, in: modelContext)
+        } catch {
+            deletionErrorMessage = "请稍后重试。"
+        }
     }
 }
 
@@ -65,6 +100,23 @@ enum WordbookFilter {
             word.word.localizedCaseInsensitiveContains(query)
                 || word.chineseMeaning.localizedCaseInsensitiveContains(query)
         }
+    }
+
+    static func delete(_ word: WordEntry, in modelContext: ModelContext) throws {
+        let reviewState = word.reviewState
+        let sourceTextItem = word.sourceTextItem
+
+        modelContext.delete(word)
+
+        if let reviewState {
+            modelContext.delete(reviewState)
+        }
+
+        if let sourceTextItem {
+            modelContext.delete(sourceTextItem)
+        }
+
+        try modelContext.save()
     }
 }
 
