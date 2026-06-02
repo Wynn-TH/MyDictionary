@@ -14,7 +14,7 @@
 		8A1E0F132DDE000100000001 /* ReviewHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F122DDE000100000001 /* ReviewHomeView.swift */; };
 		8A1E0F152DDE000100000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F142DDE000100000001 /* SettingsView.swift */; };
 		8A1E0F172DDE000100000001 /* ReviewSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */; };
-		8A1E0F1B2DDE000100000001 /* Dictionary.app in TestHost */ = {isa = PBXBuildFile; fileRef = 8A1E0F032DDE000100000001 /* Dictionary.app */; settings = {ATTRIBUTES = (TestHost, ); }; };
+		8A1E0F1B2DDE000100000001 /* Dictionary.app in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A1E0F032DDE000100000001 /* Dictionary.app */; settings = {ATTRIBUTES = (TestHost, ); }; };
 		8A1E0F312DDE000100000001 /* CapturedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F302DDE000100000001 /* CapturedImage.swift */; };
 		8A1E0F332DDE000100000001 /* RecognizedTextItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F322DDE000100000001 /* RecognizedTextItem.swift */; };
 		8A1E0F352DDE000100000001 /* WordEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F342DDE000100000001 /* WordEntry.swift */; };
@@ -39,6 +39,7 @@
 		8A1E0F5D2DDE000100000001 /* FlashcardReviewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */; };
 		8A1E0F5F2DDE000100000001 /* FlashcardReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */; };
 		8A1E0F612DDE000100000001 /* AIExplanationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F602DDE000100000001 /* AIExplanationService.swift */; };
+		8A1E0F632DDE000100000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A1E0F622DDE000100000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +86,7 @@
 		8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardReviewViewTests.swift; sourceTree = "<group>"; };
 		8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardReviewView.swift; sourceTree = "<group>"; };
 		8A1E0F602DDE000100000001 /* AIExplanationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIExplanationService.swift; sourceTree = "<group>"; };
+		8A1E0F622DDE000100000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,7 +101,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8A1E0F1B2DDE000100000001 /* Dictionary.app in TestHost */,
+				8A1E0F1B2DDE000100000001 /* Dictionary.app in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -124,17 +126,92 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		8A1E0F042DDE000100000002 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F142DDE000100000001 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		8A1E0F052DDE000100000002 /* Review */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F122DDE000100000001 /* ReviewHomeView.swift */,
+				8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */,
+			);
+			path = Review;
+			sourceTree = "<group>";
+		};
+		8A1E0F062DDE000100000001 /* Wordbook */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F102DDE000100000001 /* WordbookView.swift */,
+				8A1E0F562DDE000100000001 /* WordDetailView.swift */,
+			);
+			path = Wordbook;
+			sourceTree = "<group>";
+		};
+		8A1E0F072DDE000100000001 /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F0E2DDE000100000001 /* CaptureView.swift */,
+				8A1E0F4C2DDE000100000001 /* CameraPicker.swift */,
+				8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
+		8A1E0F082DDE000100000001 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F072DDE000100000001 /* Capture */,
+				8A1E0F062DDE000100000001 /* Wordbook */,
+				8A1E0F052DDE000100000002 /* Review */,
+				8A1E0F042DDE000100000002 /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
 		8A1E0F092DDE000100000001 /* Dictionary */ = {
 			isa = PBXGroup;
 			children = (
 				8A1E0F0A2DDE000100000001 /* DictionaryApp.swift */,
 				8A1E0F0C2DDE000100000001 /* AppRootView.swift */,
+				8A1E0F622DDE000100000001 /* Assets.xcassets */,
 				8A1E0F2F2DDE000100000001 /* Models */,
 				8A1E0F3C2DDE000100000001 /* Services */,
 				8A1E0F472DDE000100000001 /* Resources */,
 				8A1E0F082DDE000100000001 /* Features */,
 			);
 			path = Dictionary;
+			sourceTree = "<group>";
+		};
+		8A1E0F152DDE000100000002 /* DictionaryTests */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */,
+				8A1E0F3D2DDE000100000001 /* ImageFileStoreTests.swift */,
+				8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */,
+				8A1E0F482DDE000100000001 /* OCRMappingTests.swift */,
+				8A1E0F502DDE000100000001 /* ImageCropperTests.swift */,
+				8A1E0F542DDE000100000001 /* WordbookFilterTests.swift */,
+				8A1E0F582DDE000100000001 /* WordNormalizerTests.swift */,
+				8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */,
+			);
+			path = DictionaryTests;
+			sourceTree = "<group>";
+		};
+		8A1E0F2F2DDE000100000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8A1E0F302DDE000100000001 /* CapturedImage.swift */,
+				8A1E0F322DDE000100000001 /* RecognizedTextItem.swift */,
+				8A1E0F342DDE000100000001 /* WordEntry.swift */,
+				8A1E0F362DDE000100000001 /* ReviewState.swift */,
+				8A1E0F382DDE000100000001 /* Tag.swift */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 		8A1E0F3C2DDE000100000001 /* Services */ = {
@@ -157,80 +234,6 @@
 				8A1E0F452DDE000100000001 /* local_dictionary.json */,
 			);
 			path = Resources;
-			sourceTree = "<group>";
-		};
-		8A1E0F2F2DDE000100000001 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F302DDE000100000001 /* CapturedImage.swift */,
-				8A1E0F322DDE000100000001 /* RecognizedTextItem.swift */,
-				8A1E0F342DDE000100000001 /* WordEntry.swift */,
-				8A1E0F362DDE000100000001 /* ReviewState.swift */,
-				8A1E0F382DDE000100000001 /* Tag.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		8A1E0F082DDE000100000001 /* Features */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F072DDE000100000001 /* Capture */,
-				8A1E0F062DDE000100000001 /* Wordbook */,
-				8A1E0F052DDE000100000002 /* Review */,
-				8A1E0F042DDE000100000002 /* Settings */,
-			);
-			path = Features;
-			sourceTree = "<group>";
-		};
-		8A1E0F072DDE000100000001 /* Capture */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F0E2DDE000100000001 /* CaptureView.swift */,
-				8A1E0F4C2DDE000100000001 /* CameraPicker.swift */,
-				8A1E0F4E2DDE000100000001 /* OCRSelectionView.swift */,
-			);
-			path = Capture;
-			sourceTree = "<group>";
-		};
-		8A1E0F062DDE000100000001 /* Wordbook */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F102DDE000100000001 /* WordbookView.swift */,
-				8A1E0F562DDE000100000001 /* WordDetailView.swift */,
-			);
-			path = Wordbook;
-			sourceTree = "<group>";
-		};
-		8A1E0F052DDE000100000002 /* Review */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F122DDE000100000001 /* ReviewHomeView.swift */,
-				8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */,
-			);
-			path = Review;
-			sourceTree = "<group>";
-		};
-		8A1E0F042DDE000100000002 /* Settings */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F142DDE000100000001 /* SettingsView.swift */,
-			);
-			path = Settings;
-			sourceTree = "<group>";
-		};
-		8A1E0F152DDE000100000002 /* DictionaryTests */ = {
-			isa = PBXGroup;
-			children = (
-				8A1E0F162DDE000100000001 /* ReviewSchedulerTests.swift */,
-				8A1E0F3D2DDE000100000001 /* ImageFileStoreTests.swift */,
-				8A1E0F412DDE000100000001 /* DictionaryServiceTests.swift */,
-				8A1E0F482DDE000100000001 /* OCRMappingTests.swift */,
-				8A1E0F502DDE000100000001 /* ImageCropperTests.swift */,
-				8A1E0F542DDE000100000001 /* WordbookFilterTests.swift */,
-				8A1E0F582DDE000100000001 /* WordNormalizerTests.swift */,
-				8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */,
-			);
-			path = DictionaryTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -315,6 +318,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A1E0F632DDE000100000001 /* Assets.xcassets in Resources */,
 				8A1E0F462DDE000100000001 /* local_dictionary.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -511,7 +515,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
-				DEVELOPMENT_TEAM = T678JWLYWP;
+				DEVELOPMENT_TEAM = 2T6SU5K72X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "拍照识别英文单词。";
@@ -542,7 +546,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
-				DEVELOPMENT_TEAM = T678JWLYWP;
+				DEVELOPMENT_TEAM = 2T6SU5K72X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "拍照识别英文单词。";
@@ -570,8 +574,8 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = T678JWLYWP;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = T678JWLYWP;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -593,8 +597,8 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = T678JWLYWP;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = T678JWLYWP;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
