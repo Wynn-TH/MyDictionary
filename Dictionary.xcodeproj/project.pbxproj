@@ -38,6 +38,7 @@
 		8A1E0F5B2DDE000100000001 /* WordNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5A2DDE000100000001 /* WordNormalizer.swift */; };
 		8A1E0F5D2DDE000100000001 /* FlashcardReviewViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */; };
 		8A1E0F5F2DDE000100000001 /* FlashcardReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */; };
+		8A1E0F612DDE000100000001 /* AIExplanationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1E0F602DDE000100000001 /* AIExplanationService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -83,6 +84,7 @@
 		8A1E0F5A2DDE000100000001 /* WordNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordNormalizer.swift; sourceTree = "<group>"; };
 		8A1E0F5C2DDE000100000001 /* FlashcardReviewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardReviewViewTests.swift; sourceTree = "<group>"; };
 		8A1E0F5E2DDE000100000001 /* FlashcardReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardReviewView.swift; sourceTree = "<group>"; };
+		8A1E0F602DDE000100000001 /* AIExplanationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIExplanationService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +146,7 @@
 				8A1E0F4A2DDE000100000001 /* OCRService.swift */,
 				8A1E0F522DDE000100000001 /* ImageCropper.swift */,
 				8A1E0F5A2DDE000100000001 /* WordNormalizer.swift */,
+				8A1E0F602DDE000100000001 /* AIExplanationService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -343,6 +346,7 @@
 				8A1E0F4B2DDE000100000001 /* OCRService.swift in Sources */,
 				8A1E0F532DDE000100000001 /* ImageCropper.swift in Sources */,
 				8A1E0F5B2DDE000100000001 /* WordNormalizer.swift in Sources */,
+				8A1E0F612DDE000100000001 /* AIExplanationService.swift in Sources */,
 				8A1E0F0F2DDE000100000001 /* CaptureView.swift in Sources */,
 				8A1E0F4D2DDE000100000001 /* CameraPicker.swift in Sources */,
 				8A1E0F4F2DDE000100000001 /* OCRSelectionView.swift in Sources */,
