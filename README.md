@@ -2,6 +2,10 @@
 
 Native iPhone vocabulary app for capturing English words from photos and screenshots.
 
+## Website
+
+The project intro page lives at `docs/index.html`. After pushing to GitHub, enable GitHub Pages with the `docs/` folder as the source to publish it.
+
 ## Run In Simulator
 
 ```bash

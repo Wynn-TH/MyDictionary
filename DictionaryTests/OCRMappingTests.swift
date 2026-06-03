@@ -49,4 +49,25 @@ final class OCRMappingTests: XCTestCase {
         XCTAssertEqual(words.map(\.text), ["the", "apple", "banana-tree"])
         XCTAssertEqual(words.map(\.sourceItem.id), [first.id, first.id, second.id])
     }
+
+    func testPreviewHeightCropsFromExpandedToCollapsedAsWordListScrolls() {
+        let expanded: CGFloat = 330
+        let collapsed: CGFloat = 140
+
+        XCTAssertEqual(
+            OCRPreviewLayout.previewHeight(scrollOffset: 0, expandedHeight: expanded, collapsedHeight: collapsed),
+            330,
+            accuracy: 0.01
+        )
+        XCTAssertEqual(
+            OCRPreviewLayout.previewHeight(scrollOffset: 80, expandedHeight: expanded, collapsedHeight: collapsed),
+            250,
+            accuracy: 0.01
+        )
+        XCTAssertEqual(
+            OCRPreviewLayout.previewHeight(scrollOffset: 500, expandedHeight: expanded, collapsedHeight: collapsed),
+            140,
+            accuracy: 0.01
+        )
+    }
 }

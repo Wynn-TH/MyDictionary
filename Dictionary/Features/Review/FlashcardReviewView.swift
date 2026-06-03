@@ -97,6 +97,9 @@ struct ReviewRecorder {
         save: (() throws -> Void)? = nil
     ) throws {
         let state: ReviewState
+        let originalUpdatedAt = word.updatedAt
+        let originalState = word.reviewState
+        let snapshot = originalState.map(ReviewStateSnapshot.init)
 
         if let existingState = word.reviewState {
             state = existingState
@@ -117,9 +120,38 @@ struct ReviewRecorder {
                 try modelContext.save()
             }
         } catch {
+            word.updatedAt = originalUpdatedAt
+            word.reviewState = originalState
+            snapshot?.restore()
             modelContext.rollback()
             throw error
         }
+    }
+}
+
+private struct ReviewStateSnapshot {
+    private let state: ReviewState
+    private let familiarityLevel: Int
+    private let reviewCount: Int
+    private let lastReviewedAt: Date?
+    private let nextReviewAt: Date
+    private let lastReviewResultRawValue: String?
+
+    init(_ state: ReviewState) {
+        self.state = state
+        familiarityLevel = state.familiarityLevel
+        reviewCount = state.reviewCount
+        lastReviewedAt = state.lastReviewedAt
+        nextReviewAt = state.nextReviewAt
+        lastReviewResultRawValue = state.lastReviewResultRawValue
+    }
+
+    func restore() {
+        state.familiarityLevel = familiarityLevel
+        state.reviewCount = reviewCount
+        state.lastReviewedAt = lastReviewedAt
+        state.nextReviewAt = nextReviewAt
+        state.lastReviewResultRawValue = lastReviewResultRawValue
     }
 }
 

@@ -17,7 +17,6 @@ struct OCRSelectionView: View {
     @State private var saveMessage: String?
     @State private var wordListScrollOffset: CGFloat = 0
 
-    private let coordinateMapper = OCRCoordinateMapper()
     private let imageStore = ImageFileStore()
     private let imageCropper = ImageCropper()
     private let lookupResolver = DictionaryLookupResolver(localDictionary: try? DictionaryService.bundled())
@@ -25,50 +24,58 @@ struct OCRSelectionView: View {
     private let collapsedPreviewHeight: CGFloat = 140
 
     var body: some View {
-        VStack(spacing: 0) {
-            imagePreview
-                .frame(height: previewHeight)
-                .clipped()
-                .background(Color(.secondarySystemBackground))
-                .animation(.smooth(duration: 0.18), value: previewHeight)
+        GeometryReader { proxy in
+            VStack(spacing: 0) {
+                imagePreview
+                    .frame(height: previewHeight, alignment: .top)
+                    .clipped()
+                    .background(Color(.secondarySystemBackground))
+                    .animation(.smooth(duration: 0.18), value: previewHeight)
 
-            VStack(spacing: 10) {
-                if isRecognizing {
-                    ProgressView("正在识别文字...")
-                }
-
-                if isSaving {
-                    ProgressView("正在补全词典信息...")
-                }
-
-                if let errorMessage {
-                    Text(errorMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                        .multilineTextAlignment(.center)
-                }
-
-                if let saveMessage {
-                    Text(saveMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.green)
-                        .multilineTextAlignment(.center)
-                }
-
-                wordSelectionList
-
-                Button {
-                    Task {
-                        await saveSelectedWords()
+                VStack(spacing: 10) {
+                    if isRecognizing {
+                        ProgressView("正在识别文字...")
                     }
-                } label: {
-                    Text("保存选中的 \(selectedIDs.count) 个词")
-                        .frame(maxWidth: .infinity)
+
+                    if isSaving {
+                        ProgressView("正在补全词典信息...")
+                    }
+
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                            .multilineTextAlignment(.center)
+                    }
+
+                    if let saveMessage {
+                        Text(saveMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.green)
+                            .multilineTextAlignment(.center)
+                    }
+
+                    wordSelectionList
+                        .frame(maxHeight: .infinity)
+
+                    Button {
+                        Task {
+                            await saveSelectedWords()
+                        }
+                    } label: {
+                        Text("保存选中的 \(selectedIDs.count) 个词")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(selectedIDs.isEmpty || isSaving)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(selectedIDs.isEmpty || isSaving)
+                .padding()
+                .frame(
+                    width: proxy.size.width,
+                    height: max(0, proxy.size.height - previewHeight),
+                    alignment: .top
+                )
             }
-            .padding()
         }
         .task {
             await recognize()
@@ -76,39 +83,21 @@ struct OCRSelectionView: View {
     }
 
     private var previewHeight: CGFloat {
-        let croppedHeight = expandedPreviewHeight - max(wordListScrollOffset, 0)
-        return max(collapsedPreviewHeight, croppedHeight)
+        OCRPreviewLayout.previewHeight(
+            scrollOffset: wordListScrollOffset,
+            expandedHeight: expandedPreviewHeight,
+            collapsedHeight: collapsedPreviewHeight
+        )
     }
 
     private var imagePreview: some View {
         GeometryReader { proxy in
-            ZStack(alignment: .topLeading) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: proxy.size.width, height: expandedPreviewHeight, alignment: .top)
-
-                ForEach(recognizedItems) { item in
-                    let mappedBox = coordinateMapper.mapVisionBox(
-                        item.boundingBox,
-                        imageSize: image.size,
-                        containerSize: CGSize(width: proxy.size.width, height: expandedPreviewHeight)
-                    )
-                    let isSelected = selectableWords.contains { word in
-                        selectedIDs.contains(word.id) && word.sourceItem.id == item.id
-                    }
-
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(isSelected ? Color.green : Color.yellow, lineWidth: isSelected ? 2 : 1)
-                        .background(
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill((isSelected ? Color.green : Color.yellow).opacity(isSelected ? 0.18 : 0.08))
-                        )
-                        .frame(width: max(mappedBox.width, 12), height: max(mappedBox.height, 12))
-                        .position(x: mappedBox.midX, y: mappedBox.midY)
-                }
-            }
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: proxy.size.width, height: expandedPreviewHeight, alignment: .top)
         }
+        .accessibilityLabel("识别图片预览")
     }
 
     private var wordSelectionList: some View {
@@ -121,7 +110,7 @@ struct OCRSelectionView: View {
                             value: -proxy.frame(in: .named("wordListScroll")).minY
                         )
                 }
-                .frame(height: 0)
+                .frame(height: 1)
 
                 if !isRecognizing && selectableWords.isEmpty {
                     ContentUnavailableView(
@@ -167,7 +156,11 @@ struct OCRSelectionView: View {
         }
         .coordinateSpace(name: "wordListScroll")
         .onPreferenceChange(WordListScrollOffsetPreferenceKey.self) { offset in
-            wordListScrollOffset = min(max(offset, 0), expandedPreviewHeight - collapsedPreviewHeight)
+            wordListScrollOffset = OCRPreviewLayout.clampedScrollOffset(
+                offset,
+                expandedHeight: expandedPreviewHeight,
+                collapsedHeight: collapsedPreviewHeight
+            )
         }
     }
 
@@ -294,5 +287,27 @@ private struct WordListScrollOffsetPreferenceKey: PreferenceKey {
 
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = nextValue()
+    }
+}
+
+enum OCRPreviewLayout {
+    static func previewHeight(
+        scrollOffset: CGFloat,
+        expandedHeight: CGFloat,
+        collapsedHeight: CGFloat
+    ) -> CGFloat {
+        expandedHeight - clampedScrollOffset(
+            scrollOffset,
+            expandedHeight: expandedHeight,
+            collapsedHeight: collapsedHeight
+        )
+    }
+
+    static func clampedScrollOffset(
+        _ offset: CGFloat,
+        expandedHeight: CGFloat,
+        collapsedHeight: CGFloat
+    ) -> CGFloat {
+        min(max(offset, 0), max(expandedHeight - collapsedHeight, 0))
     }
 }

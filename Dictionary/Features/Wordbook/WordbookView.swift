@@ -40,7 +40,7 @@ struct WordbookView: View {
                             }
                             .padding(.vertical, 4)
                         }
-                        .swipeActions(edge: .trailing) {
+                        .swipeActions(edge: .leading) {
                             Button(role: .destructive) {
                                 delete(word)
                             } label: {

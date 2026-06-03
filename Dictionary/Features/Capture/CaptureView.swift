@@ -9,7 +9,7 @@ struct CaptureView: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage: UIImage?
     @State private var isShowingCamera = false
-    @State private var isShowingManualEntry = false
+    @State private var captureMode: CaptureMode = .manualEntry
     @State private var importErrorMessage: String?
 
     private let lookupResolver = DictionaryLookupResolver(localDictionary: try? DictionaryService.bundled())
@@ -19,47 +19,19 @@ struct CaptureView: View {
             Group {
                 if let selectedImage {
                     OCRSelectionView(image: selectedImage)
-                } else {
-                    VStack(spacing: 16) {
-                        ContentUnavailableView(
-                            "导入一张图片",
-                            systemImage: "photo.badge.plus",
-                            description: Text("从书本、截图、菜单或网页图片中选择英文单词。")
+                } else if captureMode == .manualEntry {
+                    ScrollView {
+                        ManualWordEntryPanel(
+                            lookupResolver: lookupResolver,
+                            onCancel: {
+                                captureMode = .imageImport
+                            },
+                            onSaved: onManualEntrySaved
                         )
-
-                        VStack(spacing: 12) {
-                            PhotosPicker(selection: $selectedItem, matching: .images) {
-                                Label("从相册选择", systemImage: "photo.on.rectangle")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-
-                            Button {
-                                isShowingCamera = true
-                            } label: {
-                                Label("拍照", systemImage: "camera")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                            .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-
-                            Button {
-                                isShowingManualEntry = true
-                            } label: {
-                                Label("手动输入", systemImage: "keyboard")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-
-                            if let importErrorMessage {
-                                Text(importErrorMessage)
-                                    .font(.footnote)
-                                    .foregroundStyle(.red)
-                                    .multilineTextAlignment(.center)
-                            }
-                        }
-                        .padding(.horizontal)
+                        .padding()
                     }
+                } else {
+                    imageImportView
                 }
             }
             .navigationTitle("捕捉")
@@ -69,6 +41,12 @@ struct CaptureView: View {
                         selectedImage = nil
                         selectedItem = nil
                     }
+                } else if captureMode == .imageImport {
+                    Button {
+                        captureMode = .manualEntry
+                    } label: {
+                        Label("手动输入", systemImage: "keyboard")
+                    }
                 }
             }
             .sheet(isPresented: $isShowingCamera) {
@@ -77,12 +55,6 @@ struct CaptureView: View {
                     selectedItem = nil
                     importErrorMessage = nil
                 }
-            }
-            .sheet(isPresented: $isShowingManualEntry) {
-                ManualWordEntryView(
-                    lookupResolver: lookupResolver,
-                    onSaved: onManualEntrySaved
-                )
             }
             .task(id: selectedItem) {
                 guard let selectedItem else {
@@ -110,13 +82,56 @@ struct CaptureView: View {
             }
         }
     }
+
+    private var imageImportView: some View {
+        VStack(spacing: 16) {
+            ContentUnavailableView(
+                "导入一张图片",
+                systemImage: "photo.badge.plus",
+                description: Text("从书本、截图、菜单或网页图片中选择英文单词。")
+            )
+
+            VStack(spacing: 12) {
+                PhotosPicker(selection: $selectedItem, matching: .images) {
+                    Label("从相册选择", systemImage: "photo.on.rectangle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    isShowingCamera = true
+                } label: {
+                    Label("拍照", systemImage: "camera")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
+
+                Button {
+                    captureMode = .manualEntry
+                } label: {
+                    Label("手动输入", systemImage: "keyboard")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                if let importErrorMessage {
+                    Text(importErrorMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
 }
 
-private struct ManualWordEntryView: View {
-    @Environment(\.dismiss) private var dismiss
+private struct ManualWordEntryPanel: View {
     @Environment(\.modelContext) private var modelContext
 
     let lookupResolver: DictionaryLookupResolver
+    let onCancel: () -> Void
     let onSaved: () -> Void
 
     @State private var inputText = ""
@@ -129,59 +144,64 @@ private struct ManualWordEntryView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("单词") {
-                    TextEditor(text: $inputText)
-                        .frame(minHeight: 140)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .disabled(isSaving)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("手动输入")
+                    .font(.headline)
 
-                    if !parsedWords.isEmpty {
-                        Text("将保存：\(parsedWords.joined(separator: ", "))")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                Spacer()
 
-                if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .foregroundStyle(.red)
-                    }
+                Button("取消") {
+                    inputText = ""
+                    errorMessage = nil
+                    saveMessage = nil
+                    onCancel()
                 }
-
-                if let saveMessage {
-                    Section {
-                        Text(saveMessage)
-                            .foregroundStyle(.green)
-                    }
-                }
-
-                if isSaving {
-                    Section {
-                        ProgressView("正在补全词典信息...")
-                    }
-                }
+                .disabled(isSaving)
             }
-            .navigationTitle("手动输入")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
-                        dismiss()
-                    }
-                }
 
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        Task {
-                            await saveWords()
-                        }
-                    }
-                    .disabled(parsedWords.isEmpty || isSaving)
-                }
+            TextEditor(text: $inputText)
+                .frame(minHeight: 150)
+                .padding(8)
+                .scrollContentBackground(.hidden)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .disabled(isSaving)
+
+            if !parsedWords.isEmpty {
+                Text("将保存：\(parsedWords.joined(separator: ", "))")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+
+            if let saveMessage {
+                Text(saveMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.green)
+            }
+
+            if isSaving {
+                ProgressView("正在补全词典信息...")
+            }
+
+            Button {
+                Task {
+                    await saveWords()
+                }
+            } label: {
+                Label("保存", systemImage: "checkmark.circle.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(parsedWords.isEmpty || isSaving)
         }
     }
 
@@ -218,13 +238,17 @@ private struct ManualWordEntryView: View {
 
             try modelContext.save()
             inputText = ""
-            dismiss()
             onSaved()
         } catch {
             modelContext.rollback()
             errorMessage = "保存失败，请稍后重试。"
         }
     }
+}
+
+private enum CaptureMode {
+    case manualEntry
+    case imageImport
 }
 
 #Preview {
